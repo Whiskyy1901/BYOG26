@@ -110,13 +110,22 @@ MonoBehaviour:
   _pelletCount: 1
   _bullet: {fileID: 3974631471487989480, guid: 154b2339f06d4a14fa083e1155f7af3c, type: 3}
   _bulletSpeed: 20
-  _damage: 1.5
+  _damage: 6
+  _penetrate: 1
+  _penetrationCount: 1
   minSpread: 4
   maxSpread: 14
   bloomPerShot: 0.7
   bloomRecovery: 10
   clusterTowardCenter: 1
   _fireType: 1
+  _shootSound:
+    clip: {fileID: 0}
+    volume: 1
+    pitchVariation: 0.05
+  _muzzleFlash: {fileID: 6930559390617407023, guid: f6e22e1c4bbc0034d9e75aa5655ea8e5, type: 3}
+  _attachFlashToGun: 1
+  _muzzleFlashLifetime: 1
 --- !u!1 &8992384546289370298
 GameObject:
   m_ObjectHideFlags: 0

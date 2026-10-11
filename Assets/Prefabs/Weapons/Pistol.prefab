@@ -136,15 +136,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c4665c9f14a0b540a2cdfe3a20688e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile_Weapon
-  _fireRate: 4
+  _fireRate: 8
   _firePos: {fileID: 1131595946899295023}
   _pelletCount: 1
   _bullet: {fileID: 3974631471487989480, guid: 154b2339f06d4a14fa083e1155f7af3c, type: 3}
   _bulletSpeed: 22
   _damage: 4
+  _penetrate: 0
+  _penetrationCount: 1
   minSpread: 1
   maxSpread: 6
   bloomPerShot: 1.5
   bloomRecovery: 8
   clusterTowardCenter: 1
   _fireType: 0
+  _shootSound:
+    clip: {fileID: 0}
+    volume: 1
+    pitchVariation: 0.05
+  _muzzleFlash: {fileID: 6930559390617407023, guid: f6e22e1c4bbc0034d9e75aa5655ea8e5, type: 3}
+  _attachFlashToGun: 1
+  _muzzleFlashLifetime: 1

@@ -65,7 +65,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7396479128231520738}
   - component: {fileID: 4184777153298897090}
-  - component: {fileID: 7815469067669217376}
   - component: {fileID: 6614901410377601402}
   - component: {fileID: 5268841861355536290}
   - component: {fileID: 6841654494152452198}
@@ -154,19 +153,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &7815469067669217376
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6794454844891039099}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 213a024d65ca06443a646c5ed4159d0e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Health_Hotfix
-  _health: {fileID: 4266527318430279638}
 --- !u!114 &6614901410377601402
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -242,7 +228,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9630e64825c942469a0bf73db80b35d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  _maxHealth: 5
+  _maxHealth: 15
   _healthBar: {fileID: 0}
   _shakeAmount: 0.25
   _vignetteStrength: 0.4
@@ -338,19 +324,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LoadoutManager
   _guns:
   - {fileID: 5189335476356872491}
+  - {fileID: 8311521157247878412}
   - {fileID: 2606159084679395541}
   - {fileID: 1715799243545849075}
   - {fileID: 2118765261910435288}
-  - {fileID: 0}
   - {fileID: 4060416561451889381}
+  - {fileID: 3022760496229518524}
   _activeGuns: []
   _pickupPrefabs:
   - {fileID: 4419351512852930919, guid: b25d3bde60efb544f8266794babf2762, type: 3}
+  - {fileID: 4419351512852930919, guid: f1ce6bc51eeb2d040a9b568a5cff0615, type: 3}
   - {fileID: 4694821409337018625, guid: 483bad939cac58f4183a267856135e39, type: 3}
   - {fileID: 6032288898923705489, guid: db17098c52ac1bf4b9fe14ab2c9d0c59, type: 3}
   - {fileID: 6830495172210991684, guid: f69355b435355a04bb5be1daaac31295, type: 3}
-  - {fileID: 4773504775882651578, guid: 11845566b4b91d042814fc0e04c34137, type: 3}
   - {fileID: 7483570174346679707, guid: c8606b7042990df4ba1eca3d2a792ab3, type: 3}
+  - {fileID: 7483570174346679707, guid: 9711fa67c5b8e2544b6a3250658f4b37, type: 3}
   _switchSound:
     clip: {fileID: 0}
     volume: 1
@@ -687,6 +675,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8641154831482683868, guid: 01aa6481da0c41947a79c9f2899ef914, type: 3}
   m_PrefabInstance: {fileID: 5624086353085490283}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &8311521157247878412 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4419351512852930919, guid: 01aa6481da0c41947a79c9f2899ef914, type: 3}
+  m_PrefabInstance: {fileID: 5624086353085490283}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5632309660305086759
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -804,6 +797,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 302241d6d5a15a54081212e9a7ff637e, type: 3}
+--- !u!1 &3022760496229518524 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7483570174346679707, guid: 302241d6d5a15a54081212e9a7ff637e, type: 3}
+  m_PrefabInstance: {fileID: 5632309660305086759}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &9064797147678044407 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3739495331800197584, guid: 302241d6d5a15a54081212e9a7ff637e, type: 3}

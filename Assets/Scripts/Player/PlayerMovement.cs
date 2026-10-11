@@ -93,4 +93,14 @@ public class PlayerMovement : MonoBehaviour
         if (_dashTimer <= 0f)
             _isDashing = false;
     }
+
+    public void DashSpeedIncrease(float increaseAmount)
+    {
+        dashSpeed += increaseAmount;
+    }
+
+    public void DashCooldownDecrease(float decreaseAmount)
+    {
+        dashCooldown -= decreaseAmount;
+    }
 }

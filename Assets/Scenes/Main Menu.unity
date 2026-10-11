@@ -1657,6 +1657,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4266527318430279638, guid: 84d56381fb4758944a5589b93f273d61, type: 3}
+      propertyPath: _regenPerSecond
+      value: 0.1
+      objectReference: {fileID: 0}
     - target: {fileID: 6794454844891039099, guid: 84d56381fb4758944a5589b93f273d61, type: 3}
       propertyPath: m_Name
       value: New Player
@@ -1705,7 +1709,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 7815469067669217376, guid: 84d56381fb4758944a5589b93f273d61, type: 3}
+    - {fileID: 6841654494152452198, guid: 84d56381fb4758944a5589b93f273d61, type: 3}
+    - {fileID: 4266527318430279638, guid: 84d56381fb4758944a5589b93f273d61, type: 3}
+    - {fileID: 2344152005926415812, guid: 84d56381fb4758944a5589b93f273d61, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -1829,7 +1837,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b9e755e1433480842b3aafd72e628914, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  gameSceneName: Main
+  gameScene: {fileID: 102900000, guid: acf7ff04f922e2241a769ffe9f5ca6f4, type: 3}
+  creditsScene: {fileID: 0}
   _Ishanturl: https://whiskyyyy.itch.io/
   _Altaafurl: https://ksfdev.itch.io/
   transition: {fileID: 1204783206}
@@ -1997,6 +2006,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1204783204}
     m_Modifications:
+    - target: {fileID: 858019264626366000, guid: 8f7c78ad92c274948b5546e1da9e6165, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 869982513709175881, guid: 8f7c78ad92c274948b5546e1da9e6165, type: 3}
       propertyPath: m_LocalPosition.x
       value: -960
@@ -2053,7 +2066,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Ground (1)
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 858019264626366000, guid: 8f7c78ad92c274948b5546e1da9e6165, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -2427,7 +2441,8 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 438601527794022497, guid: c7fb45961146aa244b55d482c6b45174, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

@@ -122,6 +122,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   _lifetime: 5
+  _destroyOnNonTargets: 1
+  _knockbackScale: 10
   _impactSound:
     clip: {fileID: 0}
     volume: 1

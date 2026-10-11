@@ -17,9 +17,7 @@ public class Health : MonoBehaviour
 
     [Header("Passive Regen (Player only)")]
     [SerializeField] private bool _passiveRegen = true;
-    [Tooltip("Seconds without taking damage before regen starts.")]
     [SerializeField] private float _regenDelay = 3f;
-    [Tooltip("HP restored per second while regenerating.")]
     [SerializeField] private float _regenPerSecond = 0.5f;
 
     [Header("Hit Flash")]
@@ -29,19 +27,14 @@ public class Health : MonoBehaviour
 
     // SFX
     [Header("Sounds")]
-    [Tooltip("Plays when damaged but not killed.")]
     [SerializeField] private SoundEffect _hitSound = new SoundEffect();
     [SerializeField] private SoundEffect _deathSound = new SoundEffect();
-    [Tooltip("Plays for direct Heal() calls (e.g. health pickups). Passive regen uses the sounds below instead.")]
     [SerializeField] private SoundEffect _healSound = new SoundEffect();
 
     [Header("Regen Sounds (Player only)")]
-    [Tooltip("Plays once when regen kicks in after the delay.")]
     [SerializeField] private SoundEffect _regenStartSound = new SoundEffect();
-    [Tooltip("Plays every time regen restores this much HP. 0 = no tick sound.")]
     [SerializeField] private float _regenTickAmount = 1f;
     [SerializeField] private SoundEffect _regenTickSound = new SoundEffect();
-    [Tooltip("Plays when regen tops the player back up to full.")]
     [SerializeField] private SoundEffect _regenFullSound = new SoundEffect();
 
     private Color[] _originalColors;
@@ -198,5 +191,14 @@ public class Health : MonoBehaviour
             FindAnyObjectByType<GameOverScreen>().Show();
         }
         Destroy(gameObject);
+    }
+
+    public void MaxHealthIncrease(int increaseAmount)
+    {
+        _maxHealth += increaseAmount;
+    }   
+    public void RegenIncrease(float increaseAmount)
+    {
+        _regenPerSecond += increaseAmount;
     }
 }

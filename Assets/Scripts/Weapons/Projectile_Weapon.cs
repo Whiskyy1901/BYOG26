@@ -17,6 +17,12 @@ public class Projectile_Weapon : MonoBehaviour
     [SerializeField] private float _bulletSpeed;
     [SerializeField] private float _damage = 1f;
 
+    [Header("Penetration")]
+    [Tooltip("Bullets pass through targets instead of stopping at the first one.")]
+    [SerializeField] private bool _penetrate = false;
+    [Tooltip("How many targets a bullet passes through before it's destroyed. 0 = normal bullet.")]
+    [SerializeField, Min(0)] private int _penetrationCount = 1;
+
     [Header("Bullet Spread")]
     [SerializeField] private float minSpread = 2f;
     [SerializeField] private float maxSpread = 12f;
@@ -78,20 +84,24 @@ public class Projectile_Weapon : MonoBehaviour
         // Every pellet in this shot uses the same spread value
         float spread = currentSpread;
 
+        // Unticked = 0 = a normal bullet that stops on its first hit
+        int pierce = _penetrate ? _penetrationCount : 0;
+
         for (int i = 0; i < _pelletCount; i++)
         {
             float offset = GetSpreadOffset(spread);
             Quaternion rotation = _firePos.rotation * Quaternion.Euler(0f, 0f, offset);
             GameObject bullet = Instantiate(_bullet, _firePos.position, rotation);
+            float speed = _bulletSpeed * Random.Range(0.85f, 1.15f); // shared by movement and knockback
 
             if (bullet.TryGetComponent<Damage>(out var damage))
             {
-                damage.Initialization(_damage);
+                damage.Initialization(_damage, pierce, speed);
             }
             
             if (bullet.TryGetComponent<Move_Forward>(out var move))
             {
-                move.Initialization(_bulletSpeed * Random.Range(0.85f, 1.15f));
+                move.Initialization(speed);
             }
         }
 
@@ -124,5 +134,14 @@ public class Projectile_Weapon : MonoBehaviour
         }
  
         return Random.Range(-half, half);
+    }
+
+    public void IncreaseFireRate(float increaseAmount)
+    {
+        _fireRate += increaseAmount;
+    }
+    public void IncreaseDamage(float increaseAmount)
+    {
+        _damage += increaseAmount;
     }
 }

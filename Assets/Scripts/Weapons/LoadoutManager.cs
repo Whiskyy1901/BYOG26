@@ -26,6 +26,7 @@ public class LoadoutManager : MonoBehaviour
     private readonly List<int> _candidateBuffer = new List<int>();
 
     public int GunCount => _guns.Count;
+    public GameObject CurrentGun => _activeGuns.Count > 0 ? _activeGuns[_currentIndex] : null;
 
     private void Awake()
     {
