@@ -80,3 +80,10 @@ plastic.workspace
 plastic.selector
 plastic.wktree
 plastic.changes
+.wakatime-project
+/.idea
+/Blaze Linux_Data
+/Blaze Web
+*.zip
+/Blaze_BurstDebugInformation_DoNotShip
+/Blaze Web

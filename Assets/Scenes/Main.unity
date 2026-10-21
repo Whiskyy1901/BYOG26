@@ -169,7 +169,7 @@ MonoBehaviour:
   - obj: {fileID: 1495483174310231875, guid: c915c08a99666e047b279f8c35f26b5d, type: 3}
     value: 61
   _bossWaves:
-  - wave: 2
+  - wave: 5
     boss: {fileID: 4210017975126883983, guid: de61660e5948e444c9ed647468bed630, type: 3}
     displayName: Valeria
     repeatEvery: 0
