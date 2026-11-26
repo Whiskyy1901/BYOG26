@@ -11,7 +11,7 @@ public enum BossAttack
     DashChain,    // long charge-up, then 1+ dashes that re-aim between each
     DashFan,      // one dash, then a fan of bullets right after
     AimedBurst,   // keeps its distance and fires a quick burst at you
-    Fan,          // two fans of bullets, the second one fills the gaps of the first
+    Fan,          // two fans of bullets, the second one fills the gaps with the first
     RingWaves,    // rings of bullets with the gaps alternating each wave
     Spiral,       // spinning stream of bullets for a few seconds
     StrafeFire    // circles you and chips away with single shots
@@ -20,13 +20,10 @@ public enum BossAttack
 [Serializable]
 public class BossPhase
 {
-    [Tooltip("The boss enters this phase once its health fraction drops to this or below. First phase = 1.")]
-    [Range(0f, 1f)] public float healthThreshold = 1f;
+    [Range(0f, 1f)] public float phaseTwoHealthThreshold = 1f;
 
-    [Tooltip("Attacks run in exactly this order, then loop. A fixed order is what makes the fight learnable.")]
     public List<BossAttack> sequence = new List<BossAttack>();
 
-    [Tooltip("Scales every windup and recovery. Lower = faster, harder. Telegraphs never drop below Min Telegraph.")]
     public float tempo = 1f;
     public float moveSpeedMultiplier = 1f;
 
@@ -38,64 +35,46 @@ public class BossPhase
     [Min(1)] public int spiralArms = 2;
 }
 
-/// <summary>
-/// Boss that mixes the three regular enemy types: melee swings, dash charges and ranged attacks.
-/// It runs through a fixed list of attacks per phase, every attack is telegraphed, and heavy attacks
-/// end in a recovery window where it just stands there, so the fight is about learning the patterns.
-/// </summary>
 public class ChungusBoss : Enemy
 {
     private enum MoveMode { Hold, Chase, Dash, Strafe }
 
     [Header("Phases")]
     [SerializeField] private List<BossPhase> _phases = DefaultPhases();
-    [Tooltip("Pause before the first attack so the player can read the boss.")]
     [SerializeField] private float _introDelay = 1.5f;
-    [Tooltip("Breather between attacks. The boss slowly walks toward you.")]
     [SerializeField] private float _gapBetweenAttacks = 0.6f;
-    [Tooltip("No telegraph is ever shorter than this, however high the tempo, so every attack stays reactable.")]
     [SerializeField] private float _minTelegraph = 0.3f;
-    [Tooltip("Boss stands still and roars when it enters a new phase. Free hits for you.")]
     [SerializeField] private float _phaseTransitionTime = 1.5f;
 
     [Header("Melee")]
-    [Tooltip("Stops and swings when this close.")]
     [SerializeField] private float _swingRange = 2.2f;
-    [Tooltip("The swing hits if you're within this when it lands. Never smaller than Swing Range + Hit Reach Margin.")]
     [SerializeField] private float _swingReach = 2.8f;
     [SerializeField] private float _hitReachMargin = 0.4f;
     [SerializeField] private float _swingWindup = 0.6f;
     [SerializeField] private float _swingDamage = 2f;
-    [Tooltip("The last swing of a combo does this much more damage and takes longer to wind up.")]
     [SerializeField] private float _heavyMultiplier = 1.5f;
     [SerializeField] private float _slamWindup = 1f;
     [SerializeField] private float _slamReach = 3.5f;
     [SerializeField] private float _slamDamage = 3f;
-    [Tooltip("How long it will chase you to get in swing range before giving up and swinging anyway.")]
     [SerializeField] private float _approachTimeout = 3f;
     [SerializeField] private float _comboRecovery = 1f;
     [SerializeField] private float _slamRecovery = 1.4f;
 
     [Header("Dash")]
-    [Tooltip("The long charge-up. It follows you, then locks its aim for the last Aim Lock Time.")]
     [SerializeField] private float _dashCharge = 1f;
     [SerializeField] private float _aimLockTime = 0.3f;
-    [Tooltip("Short re-aim between chained dashes.")]
     [SerializeField] private float _dashChainPause = 0.45f;
     [SerializeField] private float _dashSpeed = 16f;
     [SerializeField] private float _dashDuration = 0.35f;
     [SerializeField] private float _dashHitRadius = 1.8f;
     [SerializeField] private float _dashDamage = 2f;
-    [Tooltip("The punish window after a dash chain.")]
     [SerializeField] private float _dashRecovery = 1.6f;
-    [Tooltip("Optional. A LineRenderer that shows the dash direction. Yellow while aiming, red once locked.")]
     [SerializeField] private LineRenderer _aimLine;
     [SerializeField] private Color _aimingLineColor = new Color(1f, 0.9f, 0.2f, 0.6f);
     [SerializeField] private Color _lockedLineColor = new Color(1f, 0.2f, 0.1f, 0.8f);
 
     [Header("Ranged")]
     [SerializeField] private GameObject _bullet;
-    [Tooltip("Optional. Aimed shots come from here. Rings and slams come from the boss's centre.")]
     [SerializeField] private Transform _firePos;
     [SerializeField] private float _bulletSpeed = 9f;
     [SerializeField] private float _bulletDamage = 1f;
@@ -110,11 +89,9 @@ public class ChungusBoss : Enemy
     [SerializeField] private float _ringWaveGap = 0.5f;
     [SerializeField] private float _spiralDuration = 2.5f;
     [SerializeField] private float _spiralInterval = 0.07f;
-    [Tooltip("Degrees the spiral turns between shots.")]
     [SerializeField] private float _spiralStep = 13f;
     [SerializeField] private float _strafeDuration = 3f;
     [SerializeField] private float _strafeFireInterval = 0.9f;
-    [Tooltip("The distance it holds from you while strafing and in bursts.")]
     [SerializeField] private float _strafeDistance = 6f;
     [SerializeField] private float _strafeTolerance = 2f;
     [SerializeField] private float _rangedRecovery = 0.8f;
@@ -130,7 +107,6 @@ public class ChungusBoss : Enemy
     [SerializeField] private float _heavyShake = 0.25f;
     [SerializeField] private float _slamShake = 0.45f;
 
-    // SFX (all optional)
     [Header("Sounds")]
     [SerializeField] private SoundEffect _telegraphSound = new SoundEffect();
     [SerializeField] private SoundEffect _swingSound = new SoundEffect();
@@ -151,7 +127,7 @@ public class ChungusBoss : Enemy
     private int _seqIndex;
 
     private BossPhase Phase => _phases[Mathf.Clamp(_phaseIndex, 0, _phases.Count - 1)];
-    private Vector2 Muzzle => _firePos != null ? (Vector2)_firePos.position : (Vector2)transform.position;
+    private Vector2 Muzzle => _firePos != null ? _firePos.position : transform.position;
 
     // ---------------- Default fight ----------------
 
@@ -161,7 +137,7 @@ public class ChungusBoss : Enemy
         {
             new BossPhase
             {
-                healthThreshold = 1f, tempo = 1f, moveSpeedMultiplier = 1f,
+                phaseTwoHealthThreshold = 1f, tempo = 1f, moveSpeedMultiplier = 1f,
                 comboSwings = 2, dashesPerCharge = 1, burstShots = 3, fanBullets = 5, ringBullets = 10, spiralArms = 2,
                 sequence = new List<BossAttack>
                 {
@@ -170,7 +146,7 @@ public class ChungusBoss : Enemy
             },
             new BossPhase
             {
-                healthThreshold = 0.66f, tempo = 0.9f, moveSpeedMultiplier = 1.15f,
+                phaseTwoHealthThreshold = 0.66f, tempo = 0.9f, moveSpeedMultiplier = 1.15f,
                 comboSwings = 3, dashesPerCharge = 2, burstShots = 4, fanBullets = 7, ringBullets = 14, spiralArms = 2,
                 sequence = new List<BossAttack>
                 {
@@ -180,7 +156,7 @@ public class ChungusBoss : Enemy
             },
             new BossPhase
             {
-                healthThreshold = 0.33f, tempo = 0.8f, moveSpeedMultiplier = 1.3f,
+                phaseTwoHealthThreshold = 0.33f, tempo = 0.8f, moveSpeedMultiplier = 1.3f,
                 comboSwings = 3, dashesPerCharge = 4, burstShots = 5, fanBullets = 9, ringBullets = 16, spiralArms = 3,
                 sequence = new List<BossAttack>
                 {
@@ -196,7 +172,7 @@ public class ChungusBoss : Enemy
     protected override void Awake()
     {
         base.Awake();
-        _damageOnContact = false; // every hit comes from a telegraphed attack, never from just touching it
+        _damageOnContact = false;
 
         _health = GetComponent<Health>();
         _strafeDir = Random.value < 0.5f ? -1f : 1f;
@@ -210,14 +186,12 @@ public class ChungusBoss : Enemy
         }
     }
 
-    // Start only runs once the Enemy component is enabled, so with the spawn pop the fight begins after it finishes
-    protected override void Start()
+    protected void Start()
     {
-        base.Start();
         StartCoroutine(Brain());
     }
 
-    // ---------------- Movement (runs every physics tick, driven by the attack coroutines) ----------------
+    // ---------------- Movement ----------------
 
     protected override void Behave()
     {
@@ -283,7 +257,6 @@ public class ChungusBoss : Enemy
                 continue;
             }
 
-            // Phases only change between attacks, never in the middle of one
             int newPhase = CurrentPhaseIndex();
             if (newPhase != _phaseIndex)
             {
@@ -304,7 +277,6 @@ public class ChungusBoss : Enemy
 
             yield return StartCoroutine(RunAttack(attack));
 
-            // Back to neutral, then a short breather while it walks toward you
             ResetTint();
             HideLine();
             yield return StartCoroutine(Reposition(_gapBetweenAttacks));
@@ -317,7 +289,7 @@ public class ChungusBoss : Enemy
 
         int index = 0;
         for (int i = 0; i < _phases.Count; i++)
-            if (fraction <= _phases[i].healthThreshold) index = i;
+            if (fraction <= _phases[i].phaseTwoHealthThreshold) index = i;
         return index;
     }
 
@@ -326,7 +298,7 @@ public class ChungusBoss : Enemy
         _move = MoveMode.Hold;
         Tint(_phaseColor);
         SoundManager.Play(_phaseSound);
-        Shake(_slamShake);
+        CameraFollow.Shake(_slamShake);
 
         yield return new WaitForSeconds(_phaseTransitionTime);
         ResetTint();
@@ -358,7 +330,6 @@ public class ChungusBoss : Enemy
         {
             yield return StartCoroutine(Approach(_swingRange, _approachTimeout));
 
-            // Rhythm: quick, quick ... then a slower, harder finisher
             bool finisher = i == swings - 1 && swings > 1;
             yield return StartCoroutine(Swing(finisher ? _heavyMultiplier : 1f, finisher ? 1.5f : 0.8f));
 
@@ -381,7 +352,7 @@ public class ChungusBoss : Enemy
         if (PlayerDistance() <= Mathf.Max(_swingReach, _swingRange + _hitReachMargin))
             DamagePlayer(_swingDamage * damageMultiplier);
 
-        Shake(damageMultiplier > 1f ? _heavyShake : 0.1f);
+        CameraFollow.Shake(damageMultiplier > 1f ? _heavyShake : 0.1f);
         ResetTint();
     }
 
@@ -399,7 +370,7 @@ public class ChungusBoss : Enemy
         if (PlayerDistance() <= _slamReach)
             DamagePlayer(_slamDamage);
 
-        Shake(_slamShake);
+        CameraFollow.Shake(_slamShake);
         FireRing(Phase.ringBullets, 0f);
         ResetTint();
 
@@ -418,7 +389,6 @@ public class ChungusBoss : Enemy
     {
         yield return StartCoroutine(DashSequence(1));
 
-        // A beat after the dash, then a fan at wherever you ended up
         yield return new WaitForSeconds(Rec(0.3f));
         Tint(_rangedColor);
         FireFan(Phase.fanBullets, 0f);
@@ -440,7 +410,7 @@ public class ChungusBoss : Enemy
             yield return StartCoroutine(DashOnce());
 
             if (i < dashes - 1)
-                yield return StartCoroutine(AimDash(Tel(_dashChainPause))); // short re-aim between dashes
+                yield return StartCoroutine(AimDash(Tel(_dashChainPause)));
         }
 
         HideLine();
@@ -457,7 +427,7 @@ public class ChungusBoss : Enemy
         while (t < duration)
         {
             bool locked = t >= duration - lockTime;
-            if (!locked) _dashDir = ToPlayer(); // tracks you until the lock, so you can still sidestep after it
+            if (!locked) _dashDir = ToPlayer();
 
             ShowLine(_dashDir, locked);
             t += Time.deltaTime;
@@ -475,7 +445,7 @@ public class ChungusBoss : Enemy
         yield return new WaitForSeconds(_dashDuration);
 
         _move = MoveMode.Hold;
-        Shake(0.12f);
+        CameraFollow.Shake(0.12f);
     }
 
     // ---------------- Ranged attacks ----------------
@@ -488,8 +458,7 @@ public class ChungusBoss : Enemy
 
         yield return new WaitForSeconds(Tel(_shotWindup));
 
-        // Moves while it shoots, keeping its distance
-        _move = MoveMode.Strafe;
+            _move = MoveMode.Strafe;
         for (int i = 0; i < Phase.burstShots; i++)
         {
             FireAimed();
@@ -507,7 +476,6 @@ public class ChungusBoss : Enemy
 
         yield return new WaitForSeconds(Tel(_fanWindup));
 
-        // The second volley is shifted half a step, so it fills the gaps the first one left
         FireFan(Phase.fanBullets, 0f);
         yield return new WaitForSeconds(Rec(_fanVolleyGap));
         FireFan(Phase.fanBullets, 0.5f);
@@ -526,7 +494,6 @@ public class ChungusBoss : Enemy
         float halfStep = 360f / Phase.ringBullets * 0.5f;
         for (int wave = 0; wave < _ringWaves; wave++)
         {
-            // Every other wave is rotated half a step, so the safe gaps alternate
             FireRing(Phase.ringBullets, (wave % 2) * halfStep);
             if (wave < _ringWaves - 1)
                 yield return new WaitForSeconds(Rec(_ringWaveGap));
@@ -543,9 +510,9 @@ public class ChungusBoss : Enemy
 
         yield return new WaitForSeconds(Tel(_ringWindup));
 
-        float angle = 0f;               // always starts the same way, so it can be learned
+        float angle = 0f;
         float direction = _spiralDir;
-        _spiralDir = -_spiralDir;       // alternates clockwise / counter-clockwise each time
+        _spiralDir = -_spiralDir;
 
         int arms = Phase.spiralArms;
         float elapsed = 0f;
@@ -601,7 +568,6 @@ public class ChungusBoss : Enemy
 
     // ---------------- Shared pieces ----------------
 
-    // Walks toward the player until in range. Gives up after the timeout so it can't be kited forever
     private IEnumerator Approach(float range, float timeout)
     {
         _chaseFactor = 1f;
@@ -617,7 +583,6 @@ public class ChungusBoss : Enemy
         _move = MoveMode.Hold;
     }
 
-    // The punish window: it just stands there
     private IEnumerator Recover(float seconds)
     {
         _move = MoveMode.Hold;
@@ -636,7 +601,6 @@ public class ChungusBoss : Enemy
         _move = MoveMode.Hold;
     }
 
-    // Windups scale with the phase's tempo but never go below the minimum, so every attack stays reactable
     private float Tel(float seconds) => Mathf.Max(_minTelegraph, seconds * Phase.tempo);
     private float Rec(float seconds) => Mathf.Max(0.2f, seconds * Phase.tempo);
 
@@ -672,7 +636,6 @@ public class ChungusBoss : Enemy
         SoundManager.Play(_shootSound);
     }
 
-    // shift01: 0 = bullets centred on you, 0.5 = shifted half a step (fills the gaps of an unshifted fan)
     private void FireFan(int count, float shift01)
     {
         float center = AimAngle();
@@ -716,13 +679,6 @@ public class ChungusBoss : Enemy
         if (_aimLine != null) _aimLine.enabled = false;
     }
 
-    private void Shake(float amount)
-    {
-        if (CameraFollow.Instance != null)
-            CameraFollow.Instance.Shake(amount);
-    }
-
-    // Select the boss in the Scene view: yellow = swing range, red = swing reach, orange = slam, cyan = dash hit
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;

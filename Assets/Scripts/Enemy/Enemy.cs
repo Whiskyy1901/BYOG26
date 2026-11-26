@@ -11,9 +11,8 @@ public abstract class Enemy : MonoBehaviour
     [SerializeField] protected bool _damageOnContact = true;
     [SerializeField] protected float _timeBetweenAttacks = 1f;
 
-    // SFX
     [Header("Sounds")]
-    [Tooltip("Plays when a contact hit lands (only used if Damage On Contact is on).")]
+    [Tooltip("Only used if Damage On Contact is on")]
     [SerializeField] protected SoundEffect _contactAttackSound = new SoundEffect();
 
     protected GameObject _player;
@@ -23,39 +22,20 @@ public abstract class Enemy : MonoBehaviour
     private Color _baseColor = Color.white;
     private float _attackTimer;
 
-    // Same signature as before, so the spawner doesn't need to change
-    public virtual void Initialization(GameObject player)
-    {
-        _player = player;
-    }
+    public virtual void Initialization(GameObject player) => _player = player;
 
     protected virtual void Awake()
     {
         _rb = GetComponent<Rigidbody2D>();
         _sprite = GetComponentInChildren<SpriteRenderer>();
         if (_sprite != null) _baseColor = _sprite.color;
-        _attackTimer = _timeBetweenAttacks; // can hit immediately on first contact
+        _attackTimer = _timeBetweenAttacks;
     }
-
-    protected virtual void Start()
-    {
-        // The spawner should call Initialization(), but if it didn't, find the player ourselves
-        if (_player == null)
-        {
-            _player = GameObject.FindGameObjectWithTag("Player");
-            if (_player == null)
-                Debug.LogWarning($"{name}: no player assigned and nothing tagged 'Player' found, so it can't move.", this);
-        }
-    }
-
-    protected virtual void Update()
-    {
-        _attackTimer += Time.deltaTime;
-    }
+    
+    protected virtual void Update() => _attackTimer += Time.deltaTime;
 
     private void FixedUpdate()
     {
-        // Player not assigned yet, or died and was destroyed
         if (_player == null)
         {
             _rb.linearVelocity = Vector2.zero;
@@ -65,10 +45,8 @@ public abstract class Enemy : MonoBehaviour
         Behave();
     }
 
-    /// <summary>Called every physics tick while the player exists. Put movement and AI here.</summary>
     protected abstract void Behave();
 
-    /// <summary>Runs right after a contact hit lands. Override for things like exploding.</summary>
     protected virtual void OnContactAttack() { }
 
     protected Vector2 DirectionToPlayer =>
@@ -77,14 +55,12 @@ public abstract class Enemy : MonoBehaviour
     protected float DistanceToPlayer =>
         Vector2.Distance(_player.transform.position, transform.position);
 
-    /// <summary>Damages the player directly (for attacks that aren't plain contact).</summary>
     protected void DamagePlayer(float amount)
     {
         if (_player != null && _player.transform.root.TryGetComponent<Health>(out Health health))
             health.Damage(amount);
     }
 
-    /// <summary>Cheap telegraph: tint the sprite. Call ResetTint() to go back to normal.</summary>
     protected void Tint(Color color)
     {
         if (_sprite != null) _sprite.color = color;
@@ -97,7 +73,6 @@ public abstract class Enemy : MonoBehaviour
 
     protected void Stop() => _rb.linearVelocity = Vector2.zero;
 
-    // Stay (not Enter) so an enemy standing on the player keeps hitting on cooldown
     private void OnTriggerStay2D(Collider2D other)
     {
         if (!_damageOnContact || _attackTimer < _timeBetweenAttacks) return;
@@ -107,7 +82,7 @@ public abstract class Enemy : MonoBehaviour
         {
             health.Damage(_damage);
             _attackTimer = 0f;
-            SoundManager.Play(_contactAttackSound); // SFX
+            SoundManager.Play(_contactAttackSound);
             OnContactAttack();
         }
     }

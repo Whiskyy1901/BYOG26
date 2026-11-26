@@ -277,6 +277,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d266958751f94349b6cb92f73c80892, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KnockbackReceiver
-  _weight: 5
+  _weight: 50
   _maxKnockbackSpeed: 14
   _recovery: 40

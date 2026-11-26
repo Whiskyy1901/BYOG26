@@ -1,5 +1,7 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class InputHandler : MonoBehaviour
 {
@@ -44,5 +46,9 @@ public class InputHandler : MonoBehaviour
         }
         _moveVector = _moveAction.ReadValue<Vector2>();
         _isSprinting = _sprintAction.IsInProgress();
+        
+        if(Application.isEditor)
+            if (Keyboard.current.rKey.wasPressedThisFrame)
+                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

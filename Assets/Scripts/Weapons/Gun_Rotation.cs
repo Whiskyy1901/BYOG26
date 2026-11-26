@@ -7,10 +7,8 @@ public class Gun_Rotation : MonoBehaviour
     [SerializeField] private bool _orbitPlayer = true;
 
     [Header("Orbit Settings")]
-    [Tooltip("What the gun orbits around. Defaults to the parent (the player).")]
     [SerializeField] private Transform _orbitCenter;
     [SerializeField] private float _orbitRadius = 0.8f;
-    [Tooltip("Flip the sprite vertically when aiming left so the gun isn't upside down.")]
     [SerializeField] private bool _flipWhenAimingLeft = true;
 
     private Camera _cam;

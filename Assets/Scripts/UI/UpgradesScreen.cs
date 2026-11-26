@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 public class UpgradesScreen : MonoBehaviour
 {
     [SerializeField] private GameObject _upgradeScreen;
+    [SerializeField] private WaveManager _waveManager;
 
     [SerializeField] private int _healthIncrease = 2;
     [SerializeField] private float _regenIncrease = 0.1f;
@@ -32,19 +33,18 @@ public class UpgradesScreen : MonoBehaviour
             _loadout = _movement.GetComponent<LoadoutManager>();
         }
 
+        if(_waveManager == null)
+            _waveManager = FindAnyObjectByType<WaveManager>();
+        
+        if(_waveManager != null)
+            _waveManager.OnWaveCleared += HandleWaveCleared;
+
         EnableMenu(false);
     }
-
-    private void Update()
+    private void HandleWaveCleared(int waveNumber)
     {
-        // Escape is handled by PauseMenu now, so this script no longer reads it.
-
-        // Testing purposes: Q opens the menu (but not on top of the pause menu)
-        if (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame
-            && !IsActive && !PauseMenu.IsPaused)
-        {
-            EnableMenu(true);
-        }
+        if(IsActive) return;
+        EnableMenu(true);
     }
 
     public void EnableMenu(bool isActive)
@@ -101,6 +101,8 @@ public class UpgradesScreen : MonoBehaviour
 
     private void OnDestroy()
     {
+        if(_waveManager != null)
+            _waveManager.OnWaveCleared -= HandleWaveCleared;
         IsActive = false;
     }
 }

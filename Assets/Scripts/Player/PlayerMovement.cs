@@ -13,8 +13,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float dashSpeed = 18f;
     [SerializeField] private float dashDuration = 0.15f;
     [SerializeField] private float dashCooldown = 0.6f;
+    [SerializeField] private float shakeIntensity = 0.3f;
 
-    // SFX
     [Header("Sounds")]
     [SerializeField] private SoundEffect dashSound = new SoundEffect();
 
@@ -35,7 +35,6 @@ public class PlayerMovement : MonoBehaviour
         _rb = GetComponent<Rigidbody2D>();
         _input = GetComponent<InputHandler>();
 
-        // Top-down: no gravity, no spinning
         _rb.gravityScale = 0f;
         _rb.freezeRotation = true;
     }
@@ -43,7 +42,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        // Read button presses in Update so they never get missed between physics ticks
         if (_input.takingInput && _input.DashAction.WasPressedThisFrame())
             _dashQueued = true;
 
@@ -52,8 +50,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        Debug.Log($"move: {_input.MoveVector} | vel: {_rb.linearVelocity} | taking: {_input.takingInput} | bodyType: {_rb.bodyType}");
-        
         if (_isDashing)
         {
             HandleDash();
@@ -61,7 +57,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         Vector2 dir = _input.MoveVector;
-        if (dir.sqrMagnitude > 1f) dir.Normalize(); // stops diagonals being faster
+        if (dir.sqrMagnitude > 1f) dir.Normalize(); 
         if (dir != Vector2.zero) _lastDirection = dir.normalized;
 
         if (_dashQueued && _cooldownTimer <= 0f)
@@ -71,7 +67,6 @@ public class PlayerMovement : MonoBehaviour
         float topSpeed = _input.IsSprinting ? sprintSpeed : walkSpeed;
         Vector2 targetVelocity = dir * topSpeed;
 
-        // Accelerate when pushing a direction, decelerate when letting go
         float rate = dir != Vector2.zero ? acceleration : deceleration;
         _rb.linearVelocity = Vector2.MoveTowards(_rb.linearVelocity, targetVelocity, rate * Time.fixedDeltaTime);
     }
@@ -82,7 +77,8 @@ public class PlayerMovement : MonoBehaviour
         _dashTimer = dashDuration;
         _dashDirection = direction;
         _cooldownTimer = dashCooldown;
-        SoundManager.Play(dashSound); // SFX
+        SoundManager.Play(dashSound);
+        CameraFollow.Shake(shakeIntensity);
     }
 
     private void HandleDash()

@@ -4,20 +4,14 @@ using UnityEngine;
 public class RangedEnemy : Enemy
 {
     [Header("Ranged")]
-    [Tooltip("Starts shooting once the player is this close. It keeps shooting while it moves.")]
     [SerializeField] private float _shootRange = 7f;
     [SerializeField] private float _fireInterval = 1.5f;
     [SerializeField] private Transform _firePos; // optional, falls back to the enemy's position
 
     [Header("Positioning")]
-    [Tooltip("The distance it tries to hold from the player. Keep this below Shoot Range.")]
     [SerializeField] private float _preferredDistance = 5.5f;
-    [Tooltip("How far off the preferred distance it can be before it moves at full speed to correct. " +
-             "Bigger = softer, less twitchy.")]
     [SerializeField] private float _distanceTolerance = 2f;
-    [Tooltip("How much of its speed goes into sidestepping once it's in range. 0 = stands and shoots, 1 = full speed.")]
     [SerializeField, Range(0f, 1f)] private float _strafeAmount = 0.8f;
-    [Tooltip("It swaps strafe direction at a random time between these two values (seconds).")]
     [SerializeField] private Vector2 _strafeSwitchTime = new Vector2(1f, 2.5f);
 
     [Header("Projectile")]

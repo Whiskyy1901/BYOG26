@@ -11,9 +11,9 @@ public class Health : MonoBehaviour
 
     [Header("For Player")]
     [SerializeField] Health_Bar _healthBar;
-    [SerializeField] private float _shakeAmount = 0.25f;     // added to CameraFollow's shake (it clamps to its own max)
-    [SerializeField] private float _vignetteStrength = 0.4f; // how much the vignette pulses on a hit
-    [SerializeField] private Color _playerFlashColor = new Color(1f, 0.92f, 0.2f, 1f); // player's own hit flash colour
+    [SerializeField] private float _shakeAmount = 0.25f;
+    [SerializeField] private float _vignetteStrength = 0.4f;
+    [SerializeField] private Color _playerFlashColor = new Color(1f, 0.92f, 0.2f, 1f);
 
     [Header("Passive Regen (Player only)")]
     [SerializeField] private bool _passiveRegen = true;
@@ -21,7 +21,7 @@ public class Health : MonoBehaviour
     [SerializeField] private float _regenPerSecond = 0.5f;
 
     [Header("Hit Flash")]
-    [SerializeField] private SpriteRenderer[] _renderers; // leave empty to auto-find on this object and children
+    [SerializeField] private SpriteRenderer[] _renderers;
     [SerializeField] private Color _flashColor = new Color(1f, 0.25f, 0.25f, 1f);
     [SerializeField] private float _flashDuration = 0.1f;
 
@@ -47,10 +47,10 @@ public class Health : MonoBehaviour
     public float CurrentHealth => _currentHealth;
     public float MaxHealth => _maxHealth;
     public bool IsDead => _isDead;
-    public bool IsRegenerating => _isRegenerating; // handy for a UI effect on the health bar
+    public bool IsRegenerating => _isRegenerating;
 
-    public event Action<float> OnDamaged; // amount of damage taken (hit flashes, UI)
-    public event Action<Health> OnDeath;  // passes itself, so a drop system can read the position
+    public event Action<float> OnDamaged;
+    public event Action<Health> OnDeath;
 
     private void Awake()
     {
@@ -107,7 +107,7 @@ public class Health : MonoBehaviour
         {
             _currentHealth = _maxHealth;
             _isRegenerating = false;
-            SoundManager.Play(_regenFullSound); // replaces the tick on the final frame
+            SoundManager.Play(_regenFullSound);
             return;
         }
 
@@ -124,19 +124,18 @@ public class Health : MonoBehaviour
 
     public void Damage(float damage)
     {
-        if (_isDead) return; // several bullets landing on the same frame can't kill twice
+        if (_isDead) return;
 
         _currentHealth = Mathf.Max(0f, _currentHealth - damage);
         OnDamaged?.Invoke(damage);
 
-        // Taking damage resets the regen delay and stops any regen in progress
         _timeSinceDamage = 0f;
         _isRegenerating = false;
 
         PlayHitFeedback();
 
         if (_currentHealth > 0f)
-            SoundManager.Play(_hitSound); // SFX (the killing hit plays the death sound instead)
+            SoundManager.Play(_hitSound);
 
         if (_currentHealth <= 0f)
             DeathSequence();
@@ -151,15 +150,12 @@ public class Health : MonoBehaviour
 
     private void PlayHitFeedback()
     {
-        // Everything flashes
         if (_flashRoutine != null) StopCoroutine(_flashRoutine);
         _flashRoutine = StartCoroutine(Flash());
 
-        // Only the player shakes the camera and pulses the vignette
         if (!_isPlayer) return;
 
-        if (CameraFollow.Instance != null)
-            CameraFollow.Instance.Shake(_shakeAmount);
+        CameraFollow.Shake(_shakeAmount);
 
         if (DamageVignette.Instance != null)
             DamageVignette.Instance.Pulse(_vignetteStrength);
@@ -183,9 +179,8 @@ public class Health : MonoBehaviour
     private void DeathSequence()
     {
         _isDead = true;
-        OnDeath?.Invoke(this); // fires before Destroy, so subscribers can still use transform.position
-        // Play animations, audio
-        SoundManager.Play(_deathSound); // SFX (SoundManager outlives this object, so the sound isn't cut off)
+        OnDeath?.Invoke(this);
+        SoundManager.Play(_deathSound);
         if (this.gameObject.CompareTag("Player"))
         {
             FindAnyObjectByType<GameOverScreen>().Show();

@@ -74,17 +74,14 @@ public class Projectile_Weapon : MonoBehaviour
 
     private void Shoot()
     {
-        SoundManager.Play(_shootSound); // SFX
-        SpawnMuzzleFlash(_firePos.rotation); // VFX: once per trigger pull, not per pellet
+        SoundManager.Play(_shootSound);
+        SpawnMuzzleFlash(_firePos.rotation);
 
-        // One shake per trigger pull (the camera scales it by pellet count itself)
         if (CameraFollow.Instance != null)
-            CameraFollow.Instance.ShakeFromShot(_damage, _pelletCount);
+            CameraFollow.ShakeFromShot(_damage, _pelletCount);
 
-        // Every pellet in this shot uses the same spread value
         float spread = currentSpread;
 
-        // Unticked = 0 = a normal bullet that stops on its first hit
         int pierce = _penetrate ? _penetrationCount : 0;
 
         for (int i = 0; i < _pelletCount; i++)
@@ -92,7 +89,7 @@ public class Projectile_Weapon : MonoBehaviour
             float offset = GetSpreadOffset(spread);
             Quaternion rotation = _firePos.rotation * Quaternion.Euler(0f, 0f, offset);
             GameObject bullet = Instantiate(_bullet, _firePos.position, rotation);
-            float speed = _bulletSpeed * Random.Range(0.85f, 1.15f); // shared by movement and knockback
+            float speed = _bulletSpeed * Random.Range(0.85f, 1.15f);
 
             if (bullet.TryGetComponent<Damage>(out var damage))
             {
@@ -105,7 +102,6 @@ public class Projectile_Weapon : MonoBehaviour
             }
         }
 
-        // Bloom grows once per shot, not once per pellet
         currentSpread = Mathf.Min(currentSpread + bloomPerShot, maxSpread);
     }
     
@@ -127,7 +123,6 @@ public class Projectile_Weapon : MonoBehaviour
  
         if (clusterTowardCenter)
         {
-            // Average of two randoms gives a triangular distribution
             float a = Random.Range(-half, half);
             float b = Random.Range(-half, half);
             return (a + b) * 0.5f;

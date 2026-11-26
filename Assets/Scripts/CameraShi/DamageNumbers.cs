@@ -1,40 +1,26 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// Drop this on anything that has a Health component (enemy prefabs, the player)
-/// and it pops up a floating number whenever that object takes damage.
-/// Needs Health.OnDamaged and Health.OnDeath events.
-/// </summary>
 public class DamageNumbers : MonoBehaviour
 {
-    [Header("Look")]
+    [Header("Appearence")]
     [SerializeField] private Color _color = Color.white;
-    [Tooltip("World-space text, so 3 to 6 is typical.")]
     [SerializeField] private float _fontSize = 4f;
-    [Tooltip("Where the number appears, relative to this object.")]
     [SerializeField] private Vector2 _offset = new Vector2(0f, 0.6f);
-    [Tooltip("Draws above sprites. Raise it if numbers hide behind things.")]
     [SerializeField] private int _sortingOrder = 100;
 
     [Header("Motion")]
-    [Tooltip("How long a number lives, in seconds.")]
     [SerializeField] private float _lifetime = 0.8f;
     [SerializeField] private float _riseSpeed = 2.5f;
-    [Tooltip("Random sideways push, so stacked numbers don't sit on top of each other.")]
     [SerializeField] private float _sidewaysSpread = 0.8f;
 
     [Header("Big Hits")]
-    [Tooltip("Hits at or above this damage get a bigger, different coloured number. 0 = off.")]
     [SerializeField] private float _bigHitThreshold = 5f;
     [SerializeField] private Color _bigHitColor = new Color(1f, 0.8f, 0.1f);
     [SerializeField] private float _bigHitScale = 1.5f;
 
     [Header("Filtering")]
-    [Tooltip("Hits below this aren't shown.")]
     [SerializeField] private float _minDamageToShow = 0.01f;
-    [Tooltip("Hits landing within this many seconds are added into ONE number. " +
-             "Stops a shotgun spawning 8 numbers at once. 0 = every hit gets its own number.")]
     [SerializeField] private float _combineWindow = 0.08f;
 
     private Health _health;
@@ -45,9 +31,6 @@ public class DamageNumbers : MonoBehaviour
     {
         _health = GetComponent<Health>();
         if (_health == null) _health = GetComponentInParent<Health>();
-
-        if (_health == null)
-            Debug.LogWarning($"{name}: DamageNumbers needs a Health component on this object or a parent.", this);
     }
 
     private void OnEnable()
