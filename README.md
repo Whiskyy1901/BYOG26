@@ -1,5 +1,3 @@
-# BYOG26
-
 # BLAZE
 
 **You can't escape the fire, but you can sure get a high score before it gets you.**
@@ -8,7 +6,7 @@ Blaze is a top-down survival shooter where nothing lasts. You're standing on a s
 
 Every gun you pick up burns out on a timer, and then you're back to the pistol. You never actually get stronger, you just get short windows of power, so use them while you have them.
 
-Made in Unity for the **BYOG game jam**. Theme: **Everything is Temporary**.
+Theme: **Everything is Temporary**.
 
 **Play it on itch.io:** [Blaze Itch Page](https://whiskyyyy.itch.io/blaze)
 
@@ -49,4 +47,4 @@ So what's the point? The score. You can't beat the fire, but you can decide what
 
 ## Credits
 
-Made by **KSF.dev** and **Whiskyyyy** for the BYOG game jam.
+Made by **KSF.dev** and **Whiskyyyy**.
